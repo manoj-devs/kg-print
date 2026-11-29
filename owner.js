@@ -190,7 +190,7 @@ function renderOpen() {
 }
 function openSettings() {
   const f = $("#settingsForm");
-  ["shop_name", "upi_id", "payee_name", "bw_single", "bw_double", "color_single", "color_double", "bind_price", "notice"].forEach((k) => (f.elements[k].value = settings[k] ?? ""));
+  ["shop_name", "upi_id", "payee_name", "bw_single", "bw_double", "color_single", "color_double", "bind_price", "spiral_price", "notice"].forEach((k) => (f.elements[k].value = settings[k] ?? ""));
 
   $("#settingsModal").hidden = false;
   loadBlocked();
@@ -458,6 +458,7 @@ async function saveSettings(e) {
     bw_single: +f.bw_single.value, bw_double: +f.bw_double.value,
     color_single: +f.color_single.value, color_double: +f.color_single.value, // colour is 1-side only
     bind_price: Math.max(0, +f.bind_price.value || 0),
+    spiral_price: Math.max(0, +f.spiral_price.value || 0),
     notice: f.notice.value.trim(),
   };
 
@@ -575,7 +576,7 @@ function cardHTML(o) {
     return `<div class="ofile">
       <span class="ficon ${esc(f.kind)}">${KIND_LABEL[f.kind] || "FILE"}</span>
       <div class="meta"><div title="${esc(f.name)}">${esc(f.name)}</div>
-        <small>${f.range ? `<b class="range-tag">PRINT ONLY pages ${esc(f.range)}</b><br>` : ""}<b>${f.pages}p × ${f.copies}</b> · ${f.color ? "<b>COLOUR</b>" : "B/W"} · ${f.double ? "2-side" : "1-side"} · ${rupees(f.price)}${f.bind ? ` · <b>📘 Soft bind ${rupees(f.bind_amt)}</b>` : ""}</small>${flag ? "<br>" + flag : ""}</div>
+        <small>${f.range ? `<b class="range-tag">PRINT ONLY pages ${esc(f.range)}</b><br>` : ""}<b>${f.pages}p × ${f.copies}</b> · ${f.color ? "<b>COLOUR</b>" : "B/W"} · ${f.double ? "2-side" : "1-side"} · ${rupees(f.price)}${f.bind_amt > 0 ? ` · <b>${f.bind_type === "spiral" ? "🌀 Spiral" : "📘 Soft bind"} ${rupees(f.bind_amt)}</b>` : ""}</small>${flag ? "<br>" + flag : ""}</div>
       ${o.files_deleted ? `<small class="muted">deleted</small>` : `<span class="fbtns"><button class="btn small primary" data-act="dl" data-i="${i}">⬇ Download</button><button class="btn small" data-act="open" data-i="${i}" title="View / print">👁</button></span>`}
     </div>`;
   }).join("");

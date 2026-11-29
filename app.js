@@ -366,7 +366,7 @@ function addFiles(fileList) {
     const it = {
       id: crypto.randomUUID(), file, name: file.name, kind,
       pages: 1, total: 1, range: "", rangeMode: "all", rangeErr: "", pagesSource: kind === "image" ? "auto" : "manual",
-      copies: 1, color: kind === "image", double: false, bind: false,
+      copies: 1, color: kind === "image", double: false, bindType: "none",
       loading: true,
     };
     items.push(it);
@@ -552,12 +552,14 @@ function renderItems() {
           ${it.color ? `<small class="muted" style="display:block;font-size:11px;margin-top:2px">Colour is 1-side only</small>` : ""}</div>
         <div class="fprice" data-price></div>
       </div>
-      ${settings && settings.bind_price > 0 && !it.loading ? `<div class="bind-row">
-        <span class="range-label">Soft binding</span>
-        <div class="seg" data-f="bind">
-          <button type="button" data-v="0" class="${!it.bind ? "on" : ""}">No</button>
-          <button type="button" data-v="1" class="${it.bind ? "on" : ""}">Yes · +${rupees(settings.bind_price)}/copy</button>
+      ${settings && (settings.bind_price > 0 || settings.spiral_price > 0) && !it.loading ? `<div class="bind-row">
+        <span class="range-label">Binding</span>
+        <div class="seg" data-f="bindType">
+          <button type="button" data-v="none" class="${!it.bindType || it.bindType === "none" ? "on" : ""}">None</button>
+          ${settings.bind_price > 0 ? `<button type="button" data-v="soft" class="${it.bindType === "soft" ? "on" : ""}">Soft +${rupees(settings.bind_price)}</button>` : ""}
+          ${settings.spiral_price > 0 ? `<button type="button" data-v="spiral" class="${it.bindType === "spiral" ? "on" : ""}">Spiral +${rupees(settings.spiral_price)}</button>` : ""}
         </div>
+        <small class="muted" style="font-size:11px;width:100%">per copy</small>
       </div>` : ""}
       ${it.kind === "image" || it.loading ? "" : `<div class="range-row">
         <span class="range-label">Print</span>
@@ -603,6 +605,7 @@ function onItemClick(e) {
   if (btn) {
     const f = btn.parentElement.dataset.f;
     if (f === "rangeMode") { it.rangeMode = btn.dataset.v; applyRange(it); }
+    else if (f === "bindType") it.bindType = btn.dataset.v;
     else it[f] = btn.dataset.v === "1";
     if (it.color) it.double = false; // colour prints are single-side only
     renderItems();
@@ -610,12 +613,23 @@ function onItemClick(e) {
   }
 }
 
-function boundCopies() {
-  return items.filter((i) => i.bind).reduce((s, i) => s + i.copies, 0);
+function bindRate(it) {
+  if (!settings) return 0;
+  return Number(it.bindType === "soft" ? settings.bind_price : it.bindType === "spiral" ? settings.spiral_price : 0) || 0;
+}
+function bindAmt(it) {
+  return Math.round(bindRate(it) * it.copies * 100) / 100;
 }
 function bindTotal() {
-  if (!settings || !(settings.bind_price > 0)) return 0;
-  return Math.round(boundCopies() * Number(settings.bind_price) * 100) / 100;
+  return Math.round(items.reduce((s, it) => s + bindAmt(it), 0) * 100) / 100;
+}
+function bindBreakdown() {
+  let soft = 0, spiral = 0;
+  items.forEach((it) => {
+    if (it.bindType === "soft") soft += bindAmt(it);
+    else if (it.bindType === "spiral") spiral += bindAmt(it);
+  });
+  return { soft: Math.round(soft * 100) / 100, spiral: Math.round(spiral * 100) / 100 };
 }
 function baseTotal() {
   if (!settings) return 0;
@@ -658,9 +672,12 @@ function updateTotals() {
   $("#manualAmt2").textContent = rupeesExact(total);
   $("#upiIdText").textContent = settings.upi_id;
   const bt = bindTotal();
+  const bd = bindBreakdown();
   const printsOnly = Math.round((baseTotal() - bt) * 100) / 100;
-  const bindLine = bt > 0 ? ` + <b>Soft binding ${rupees(bt)}</b> (${rupees(settings.bind_price)} × ${boundCopies()} ${boundCopies() > 1 ? "copies" : "copy"})` : "";
-  $("#paiseNote").innerHTML = `Prints ${rupees(printsOnly)}${bindLine} + <b>${paise} paise</b> payment ID. Pay <b>exactly ${rupeesExact(total)}</b> — the paise help the shop find your payment instantly.`;
+  let bindStr = "";
+  if (bd.soft > 0) bindStr += ` + <b>Soft binding ${rupees(bd.soft)}</b>`;
+  if (bd.spiral > 0) bindStr += ` + <b>Spiral binding ${rupees(bd.spiral)}</b>`;
+  $("#paiseNote").innerHTML = `Prints ${rupees(printsOnly)}${bindStr} + <b>${paise} paise</b> payment ID. Pay <b>exactly ${rupeesExact(total)}</b> — the paise help the shop find your payment instantly.`;
   showShotStatus();
 
   const upi = upiLink(total);
@@ -1090,7 +1107,7 @@ async function submitOrder(e) {
         pages: it.pages, pages_source: it.pagesSource, pages_counted: it.minPages || null,
         total_pages: it.total, range: it.kind !== "image" && it.rangeMode === "custom" ? it.range.replace(/\s+/g, "").replace(/,/g, ", ") : null,
         copies: it.copies, color: it.color, double: it.double && !it.color,
-        bind: !!it.bind,
+        bind_type: it.bindType || "none",
       });
     }
 
