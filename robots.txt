@@ -4,4 +4,4 @@ Disallow: /owner.html
 Disallow: /shottest.html
 Disallow: /selftest.html
 
-Sitemap: https://manoj-devs.github.io/kg-print/sitemap.xml
+Sitemap: https://manoj-devs.github.io/DMI/sitemap.xml

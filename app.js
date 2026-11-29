@@ -1,4 +1,4 @@
-// ================= KG Print — student page =================
+// ================= Anil Xerox — DMI — student page =================
 const { sb, $, $$, esc, rupees, rupeesExact, linePrice, STATUS, toast, fmtTime, fmtDay } = KG;
 
 const KINDS = {
@@ -207,6 +207,7 @@ function applySettings(s) {
   $("#notice").textContent = s.notice || "";
   showOpenState();
   renderItems();
+  if (window.DocsPick) DocsPick.setSettings(settings);
 }
 // open / closed banner
 function showOpenState() {
@@ -242,6 +243,7 @@ function render() {
   checkBlocked();
   loadMyOrders();
   restoreDraft();
+  if (window.DocsPick) DocsPick.init({ onChange: updateTotals });
 }
 
 async function checkBlocked() {
@@ -634,7 +636,8 @@ function bindBreakdown() {
 function baseTotal() {
   if (!settings) return 0;
   const files = items.reduce((sum, it) => sum + linePrice(settings, it), 0);
-  return Math.round((files + bindTotal()) * 100) / 100;
+  const picks = window.DocsPick ? DocsPick.total() : 0;
+  return Math.round((files + picks + bindTotal()) * 100) / 100;
 }
 function orderTotal() {
   return Math.round((baseTotal() + getPaise() / 100) * 100) / 100;
@@ -650,7 +653,8 @@ function updateTotals() {
   const busy = items.some((i) => i.loading);
   // a file whose pages we couldn't count → no payment until it's replaced by a PDF
   const uncounted = items.filter((i) => !i.loading && i.pagesSource === "manual");
-  const show = items.length > 0 && !busy && !uncounted.length;
+  const nPick = window.DocsPick ? DocsPick.count() : 0;
+  const show = (items.length > 0 || nPick > 0) && !busy && !uncounted.length;
   $("#payCard").hidden = !show;
   $("#confirmCard").hidden = !show;
   let block = $("#uncountedNote");
@@ -694,7 +698,7 @@ function upiLink(total) {
     pn: settings.payee_name,
     am: total.toFixed(2),
     cu: "INR",
-    tn: "KG Print order",
+    tn: "Anil Xerox DMI order",
   });
   // keep the @ in the UPI ID unencoded — some UPI apps are picky
   return `upi://pay?pa=${settings.upi_id}&${params.toString().replace(/\+/g, "%20")}`;
@@ -723,7 +727,7 @@ function qrImageDataUrl() {
 
 function saveQr() {
   const url = qrImageDataUrl();
-  const name = `kg-print-pay-${orderTotal().toFixed(2)}.png`;
+  const name = `anil-xerox-dmi-pay-${orderTotal().toFixed(2)}.png`;
   startPaying();
   // iPhone: a download goes to the Files app, but UPI apps pick QR codes from Photos.
   // So show the QR image to press-and-hold → "Save to Photos" (or share → Save Image).
@@ -1010,7 +1014,9 @@ async function submitOrder(e) {
   if (name.length < 2) return fail("Enter your name", "#fName");
   if (!/^[6-9]\d{9}$/.test(phone)) return fail("Enter a valid 10-digit phone number", "#fPhone");
   if (!flat) return fail("Enter your flat / room number", "#fFlat");
-  if (!items.length) return fail("Add at least one file to print");
+  const nPick = window.DocsPick ? DocsPick.count() : 0;
+  if (!items.length && !nPick) return fail("Add at least one file, or choose a document from the college library");
+  if (items.length + nPick > 20) return fail("One order can have at most 20 items. Please split into two orders.");
   if (items.some((i) => i.loading)) return fail("Wait — still counting pages");
   const uncounted = items.find((i) => i.pagesSource === "manual");
   if (uncounted) return fail(`${uncounted.name} has no page count saved in it. Open it in Word or WPS, press Save and upload it again — or upload it as PDF.`);
@@ -1110,6 +1116,11 @@ async function submitOrder(e) {
         bind_type: it.bindType || "none",
       });
     }
+    // documents chosen from the shop's library — the server fills in the real
+    // name, page count and price from the catalog, so nothing here can be faked
+    if (window.DocsPick) {
+      for (const p of DocsPick.payload()) files.push(p);
+    }
 
     setBusy("Uploading screenshot…");
     const shotExt = (shot.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
@@ -1168,6 +1179,7 @@ function onOrderPlaced(order) {
   $("#shotStatus").hidden = true;
   items = [];
   renderItems();
+  if (window.DocsPick) DocsPick.clear();
   $("#fUtr").value = "";
   $("#fShot").value = "";
   shotFile = null;

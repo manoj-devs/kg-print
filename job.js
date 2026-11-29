@@ -1,4 +1,4 @@
-// ================= KG Print — print job window =================
+// ================= Anil Xerox — DMI — print job window =================
 // Opened from the owner dashboard after "Payment received".
 // Shows how to print each file and downloads them all.
 const { sb, $, esc, rupeesExact, STATUS, toast, fmtTime, fmtDay } = KG;
@@ -45,7 +45,8 @@ function show(html) {
 
 function fileName(f, i) {
   // e.g. "KG-7_1_DBMS_notes.pdf" so files from different students never mix up
-  return `${order.token}_${i + 1}_${f.name}`.replace(/[\\/:*?"<>|]+/g, "_");
+  const n = f.catalog_id && !/\.[a-z0-9]{2,4}$/i.test(f.name) ? f.name + ".pdf" : f.name;
+  return `${order.token}_${i + 1}_${n}`.replace(/[\\/:*?"<>|]+/g, "_");
 }
 
 function render() {
@@ -72,9 +73,9 @@ function render() {
 
   $("#jFiles").innerHTML = order.files.map((f, i) => `
     <div class="job-file" data-i="${i}">
-      <span class="ficon ${esc(f.kind)}">${KIND_LABEL[f.kind] || "FILE"}</span>
+      <span class="ficon ${f.catalog_id ? "pdf" : esc(f.kind)}">${f.catalog_id ? "PDF" : (KIND_LABEL[f.kind] || "FILE")}</span>
       <div>
-        <div class="name">${i + 1}. ${esc(f.name)}</div>
+        <div class="name">${i + 1}. ${esc(f.name)}${f.catalog_id ? ` <small class="muted">📚 library${f.year || f.subject ? ` · ${esc([f.year, f.subject].filter(Boolean).join(" · "))}` : ""}</small>` : ""}</div>
         <div class="print-spec">
           <span class="spec">${f.pages} page${f.pages > 1 ? "s" : ""}</span>
           <span class="spec">× ${f.copies} cop${f.copies > 1 ? "ies" : "y"}</span>
@@ -92,8 +93,10 @@ function render() {
     </div>`).join("");
 }
 
-async function signed(path, downloadName) {
-  const { data, error } = await sb.storage.from("prints").createSignedUrl(path, 900, downloadName ? { download: downloadName } : undefined);
+// a catalog document lives in the private "catalog" bucket, a student upload in "prints"
+const bucketOf = (f) => (f && f.catalog_id ? "catalog" : "prints");
+async function signed(f, downloadName) {
+  const { data, error } = await sb.storage.from(bucketOf(f)).createSignedUrl(f.path, 900, downloadName ? { download: downloadName } : undefined);
   if (error) throw error;
   return data.signedUrl;
 }
@@ -106,7 +109,7 @@ function markDone(i) {
 
 async function downloadOne(i) {
   const f = order.files[i];
-  const url = await signed(f.path, fileName(f, i));
+  const url = await signed(f, fileName(f, i));
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName(f, i);
@@ -143,7 +146,7 @@ async function downloadZip() {
     for (let i = 0; i < order.files.length; i++) {
       btn.innerHTML = `<span class="spinner"></span> ${i + 1} / ${order.files.length}`;
       const f = order.files[i];
-      const res = await fetch(await signed(f.path));
+      const res = await fetch(await signed(f));
       if (!res.ok) throw new Error(`${f.name}: ${res.status}`);
       zip.file(fileName(f, i), await res.blob());
     }
@@ -174,7 +177,7 @@ async function onFileClick(e) {
     if (btn.dataset.act === "dl") return await downloadOne(i);
     // open in a new tab — PDFs and photos open in the browser viewer with a Print button
     const w = window.open("", "_blank");
-    const url = await signed(f.path, f.kind === "doc" || f.kind === "docx" ? fileName(f, i) : undefined);
+    const url = await signed(f, f.kind === "doc" || f.kind === "docx" ? fileName(f, i) : undefined);
     if (w) w.location = url; else location.href = url;
   } catch (err) {
     toast("Couldn't open file: " + err.message, "error");

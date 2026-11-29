@@ -1,4 +1,4 @@
-// ================= KG Print — view one document in the browser =================
+// ================= Anil Xerox — DMI — view one document =================
 // view.html?id=<order id>&i=<file index>   (owner only)
 // Shows the document inside the browser with Download + Print buttons,
 // instead of downloading it into a desktop app.

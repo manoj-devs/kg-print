@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>KG Print - Launch self-test</title>
+<title>Anil Xerox DMI - Launch self-test</title>
 <style>
 :root{--ok:#047857;--okbg:#ecfdf5;--bad:#b91c1c;--badbg:#fef2f2;--warn:#b45309;--warnbg:#fffbeb;--ink:#111827;--mut:#64748b}
 body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:#f4f6fb;color:var(--ink)}
@@ -13,7 +13,7 @@ button:disabled{opacity:.5}.sec{background:#fff;border-radius:12px;padding:12px 
 .PASS{background:var(--okbg);color:var(--ok)}.FAIL{background:var(--badbg);color:var(--bad)}.WARN{background:var(--warnbg);color:var(--warn)}.INFO{background:#eef2ff;color:#3730a3}
 .d{color:var(--mut);font-size:13px}#sum{font-weight:700;font-size:17px}textarea{width:100%;height:120px;font:12px monospace}
 </style></head><body><main>
-<h1>KG Print - launch self-test</h1>
+<h1>Anil Xerox DMI - launch self-test</h1>
 <p>Checks the <b>live</b> website and database from this browser. It only <b>reads</b> data and tries a few actions that <b>must be refused</b>: it never creates orders or changes anything. Takes about 1 minute.</p>
 <p><label>Simulated students for the traffic test: <select id="n"><option>50</option><option selected>100</option><option>200</option></select></label>
 &nbsp;<button id="go">Run all tests</button></p>
@@ -24,7 +24,7 @@ button:disabled{opacity:.5}.sec{background:#fff;border-radius:12px;padding:12px 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=selftest"></script>
 <script>
-const EXPECT = { upi: "paytmqr72bcup@ptys", payee: "BOLLEBOINA ANIL KUMAR", version: "20261129b" };
+const EXPECT = { upi: "paytmqr72bcup@ptys", payee: "BOLLEBOINA ANIL KUMAR", version: "20261129c" };
 const results = []; let cur;
 const $ = (s) => document.querySelector(s);
 function section(t) { cur = document.createElement("div"); cur.className = "sec"; cur.innerHTML = `<h2>${t}</h2>`; $("#out").appendChild(cur); results.push(`\n## ${t}`); }
@@ -132,7 +132,7 @@ async function run() {
   const c = (s) => results.filter((r) => r.startsWith(`[${s}]`)).length;
   const f = c("FAIL"), w = c("WARN");
   $("#sum").innerHTML = f ? `<span style="color:var(--bad)">❌ ${f} problem(s) to fix, ${w} warning(s)</span>` : w ? `<span style="color:var(--warn)">⚠ All critical checks passed, ${w} warning(s)</span>` : `<span style="color:var(--ok)">✅ All ${c("PASS")} checks passed - ready for the shop owner</span>`;
-  $("#txt").value = `KG Print self-test ${new Date().toLocaleString("en-IN")} · ${navigator.userAgent.split(") ")[0]})\n` + results.join("\n");
+  $("#txt").value = `Anil Xerox DMI self-test ${new Date().toLocaleString("en-IN")} · ${navigator.userAgent.split(") ")[0]})\n` + results.join("\n");
   $("#copybox").hidden = false; $("#go").disabled = false;
 }
 $("#go").onclick = run;

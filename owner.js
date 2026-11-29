@@ -1,7 +1,15 @@
-// ================= KG Print — owner dashboard =================
+// ================= Anil Xerox — DMI — owner dashboard =================
 const { sb, $, $$, esc, rupees, rupeesExact, STATUS, toast, fmtTime, fmtDay, todayIST } = KG;
 
 const KIND_LABEL = { pdf: "PDF", image: "IMG", docx: "DOCX", doc: "DOC" };
+// A line is either a student upload (bucket "prints") or a catalog document the
+// owner stocked (bucket "catalog"). Catalog files are shared library copies and
+// must NEVER be deleted when an order finishes.
+const bucketOf = (f) => (f && f.catalog_id ? "catalog" : "prints");
+const uploadPaths = (files) => (files || []).filter((f) => f.path && !f.catalog_id).map((f) => f.path);
+// catalog documents are PDFs but their stored name has no extension — add .pdf so
+// the downloaded file opens correctly
+const catName = (f) => (f.catalog_id && !/\.[a-z0-9]{2,4}$/i.test(f.name) ? f.name + ".pdf" : f.name);
 const DAY = 864e5;
 const CLEANUP_AFTER_DAYS = 2;
 const READY_KEEP_DAYS = 7;   // printed but never collected: files kept 7 days, then removed (the order itself stays)
@@ -268,15 +276,16 @@ async function directUrls(o) {
 // Word → downloads straight away
 async function fileUrl(o, i) {
   const f = o.files[i];
-  const name = `${o.token}_${i + 1}_${f.name}`.replace(/[\\/:*?"<>|]+/g, "_");
-  if (f.kind === "doc" || f.kind === "docx") return signedUrl("prints", f.path, name);
+  const name = `${o.token}_${i + 1}_${catName(f)}`.replace(/[\\/:*?"<>|]+/g, "_");
+  const bkt = bucketOf(f);
+  if (f.kind === "doc" || f.kind === "docx") return signedUrl(bkt, f.path, name);
   if (f.kind === "image") {
-    const [view, dl] = await Promise.all([signedUrl("prints", f.path), signedUrl("prints", f.path, name)]);
+    const [view, dl] = await Promise.all([signedUrl(bkt, f.path), signedUrl(bkt, f.path, name)]);
     const info = `${f.name} · file ${i + 1} of ${o.files.length} · ${f.range ? `PAGES ${f.range} · ` : ""}${f.pages}p × ${f.copies} · ${f.color ? "COLOUR" : "B/W"} · ${f.double ? "both sides" : "single side"}`;
     const hash = new URLSearchParams({ u: view, d: dl, t: o.token, n: f.name, i: info }).toString();
-    return new URL("img.html", location.href).href + "#" + hash;
+    return new URL("img.html?v=20261129c", location.href).href + "#" + hash;
   }
-  return signedUrl("prints", f.path);
+  return signedUrl(bkt, f.path);
 }
 
 async function loadDocWindows(o, wins) {
@@ -373,7 +382,7 @@ function exportCsv() {
   const a = document.createElement("a");
   const from = $("#sumFrom").value, to = $("#sumTo").value;
   a.href = URL.createObjectURL(blob);
-  a.download = `kg-print_${from === to ? from : from + "_to_" + to}.csv`;
+  a.download = `anil-xerox-dmi_${from === to ? from : from + "_to_" + to}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast("Excel file downloaded", "ok");
@@ -548,6 +557,14 @@ function render() {
   $("#stMoney").textContent = rupeesExact(todays.filter((o) => ["queued", "ready", "collected"].includes(o.status)).reduce((s, o) => s + Number(o.adjusted_total ?? o.total), 0));
   $$(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 
+  // Document library tab shows its own panel instead of the order grid
+  const isDocs = tab === "docs";
+  $("#docsPanel").hidden = !isDocs;
+  $("#orderGrid").hidden = isDocs;
+  const searchRow = $("#search").closest(".row");
+  if (searchRow) searchRow.hidden = isDocs;
+  if (isDocs) { window.DocsAdmin && window.DocsAdmin.render(); return; }
+
   let list = tab === "done"
     ? orders.filter((o) => o.status === "collected" || o.status === "rejected").sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
     : orders.filter((o) => o.status === tab);
@@ -570,11 +587,13 @@ function cardHTML(o) {
   const today = todayIST();
   const pages = o.files.reduce((s, f) => s + f.pages * f.copies, 0);
   const filesHTML = o.files.map((f, i) => {
-    const flag = f.pages_source === "manual" ? `<small class="warn">⚠ pages typed by student — check</small>`
+    const isCat = !!f.catalog_id;
+    const flag = isCat ? `<small class="muted">📚 From your library${f.year || f.subject ? ` · ${esc([f.year, f.subject].filter(Boolean).join(" · "))}` : ""}</small>`
+      : f.pages_source === "manual" ? `<small class="warn">⚠ pages typed by student — check</small>`
       : f.pages_source === "estimate" ? `<small class="warn">⚠ Word page count estimated — check</small>`
       : f.pages_source === "word" ? `<small class="muted">Word's own page count</small>` : "";
     return `<div class="ofile">
-      <span class="ficon ${esc(f.kind)}">${KIND_LABEL[f.kind] || "FILE"}</span>
+      <span class="ficon ${isCat ? "pdf" : esc(f.kind)}">${isCat ? "PDF" : (KIND_LABEL[f.kind] || "FILE")}</span>
       <div class="meta"><div title="${esc(f.name)}">${esc(f.name)}</div>
         <small>${f.range ? `<b class="range-tag">PRINT ONLY pages ${esc(f.range)}</b><br>` : ""}<b>${f.pages}p × ${f.copies}</b> · ${f.color ? "<b>COLOUR</b>" : "B/W"} · ${f.double ? "2-side" : "1-side"} · ${rupees(f.price)}${f.bind_amt > 0 ? ` · <b>${f.bind_type === "spiral" ? "🌀 Spiral" : "📘 Soft bind"} ${rupees(f.bind_amt)}</b>` : ""}</small>${flag ? "<br>" + flag : ""}</div>
       ${o.files_deleted ? `<small class="muted">deleted</small>` : `<span class="fbtns"><button class="btn small primary" data-act="dl" data-i="${i}">⬇ Download</button><button class="btn small" data-act="open" data-i="${i}" title="View / print">👁</button></span>`}
@@ -745,9 +764,9 @@ async function onGridClick(e) {
   if (act === "adjust") return openAdjust(o);
   if (act === "dl") {
     const i = +btn.dataset.i, f = o.files[i];
-    const name = `${o.token}_${i + 1}_${f.name}`.replace(/[\\/:*?"<>|]+/g, "_");
+    const name = `${o.token}_${i + 1}_${catName(f)}`.replace(/[\\/:*?"<>|]+/g, "_");
     try {
-      const url = await signedUrl("prints", f.path, name); // server sends it as a download
+      const url = await signedUrl(bucketOf(f), f.path, name); // server sends it as a download
       const a = document.createElement("a");
       a.href = url; a.download = name; a.rel = "noopener";
       document.body.appendChild(a); a.click(); a.remove();
@@ -874,9 +893,10 @@ function isChecked(o) { return !!o.auto_check && (o.auto_check.error || o.auto_c
 async function deleteOrderFiles(o) {
   const patch = {};
   if (!o.files_deleted && (o.files || []).length) {
-    const paths = o.files.map((f) => f.path).filter(Boolean);
-    const { error } = await sb.storage.from("prints").remove(paths);
-    if (!error) patch.files_deleted = true;
+    const paths = uploadPaths(o.files);   // never the shared catalog documents
+    let ok = true;
+    if (paths.length) { const { error } = await sb.storage.from("prints").remove(paths); ok = !error; }
+    if (ok) patch.files_deleted = true;
   }
   if (!o.shot_deleted && o.screenshot_path) {
     const { error } = await sb.storage.from("payments").remove([o.screenshot_path]);
@@ -909,7 +929,7 @@ async function cleanup(manual) {
     if (a.error || b.error) { err = a.error || b.error; break; }
     let did = 0;
     if (a.data.length) {
-      const paths = a.data.flatMap((o) => (o.files || []).map((f) => f.path)).filter(Boolean);
+      const paths = a.data.flatMap((o) => uploadPaths(o.files));   // skip shared catalog documents
       if (paths.length) {
         const { error } = await sb.storage.from("prints").remove(paths);
         if (error) { err = error; break; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KG Print — Owner</title>
+  <title>Anil Xerox — DMI — Owner</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#17171a">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -11,14 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261129b">
-  <link rel="stylesheet" href="owner.css?v=20261129b">
+  <link rel="stylesheet" href="styles.css?v=20261129c">
+  <link rel="stylesheet" href="owner.css?v=20261129c">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <img src="icon.svg" alt="">
-      <div><b id="shopName">KG Print</b><small>Owner dashboard</small></div>
+      <div><b id="shopName">Anil Xerox — DMI</b><small>Owner dashboard</small></div>
     </div>
     <div class="row" id="topActions" hidden>
       <label class="switch" title="Open or close the shop for new orders">
@@ -67,20 +67,65 @@
         <button data-tab="queued">Print queue <span class="pill" id="cQueue"></span></button>
         <button data-tab="ready">Ready <span class="pill" id="cReady"></span></button>
         <button data-tab="done">Done</button>
+        <button data-tab="docs">📚 Documents</button>
       </nav>
       <div class="row" style="margin-bottom:12px">
         <input type="text" id="search" placeholder="Search token, name, flat, UTR…" class="grow" style="max-width:360px">
         <span class="muted" id="liveDot">● connecting…</span>
       </div>
       <div id="orderGrid" class="ogrid"></div>
+
+      <!-- document library (owner) -->
+      <section id="docsPanel" hidden>
+        <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+          <div>
+            <b style="font-size:16px">Document library</b><br>
+            <small class="muted">Students pick these by name &amp; page count. The file itself is never downloadable by them — only you print it.</small>
+          </div>
+          <button class="btn primary" id="docAddBtn">+ Add document</button>
+        </div>
+        <input type="text" id="docSearch" placeholder="Search by name, subject or year…" style="max-width:360px;margin-bottom:12px">
+        <div id="docsList"><div class="empty card">Loading…</div></div>
+      </section>
     </section>
   </main>
+
+  <!-- add / edit a catalog document -->
+  <div class="modal" id="docModal" hidden>
+    <form class="modal-box left" id="docForm">
+      <h2 id="docModalTitle">Add document</h2>
+      <label class="field"><span id="docFileLabel">PDF file</span>
+        <input type="file" id="docFile" accept=".pdf,application/pdf"></label>
+      <div id="docPageInfo" class="hint" style="margin:-4px 0 12px"></div>
+      <div class="grid2">
+        <label class="field"><span>Year</span>
+          <input name="year" list="docYearList" maxlength="40" placeholder="e.g. 1st Year" required></label>
+        <label class="field"><span>Subject</span>
+          <input name="subject" list="docSubjectList" maxlength="60" placeholder="e.g. Physics" required></label>
+      </div>
+      <label class="field"><span>Document name (what students see)</span>
+        <input name="name" maxlength="80" placeholder="e.g. Unit 1 Notes" required></label>
+      <div class="grid2">
+        <label class="override" style="background:#f1efe8">
+          <input type="checkbox" name="color_ok" checked>
+          <span><b>Allow colour printing</b> for this document</span></label>
+        <label class="field"><span>Fixed price per copy ₹ <small class="muted">(optional)</small></span>
+          <input type="number" name="fixed_price" step="0.5" min="0" placeholder="blank = charge per page"></label>
+      </div>
+      <datalist id="docYearList"></datalist>
+      <datalist id="docSubjectList"></datalist>
+      <div class="row" style="justify-content:flex-end;margin-top:8px">
+        <button type="button" class="btn" id="docCancel">Cancel</button>
+        <button type="submit" class="btn primary" id="docSave">Save document</button>
+      </div>
+    </form>
+  </div>
 
   <!-- new order popup -->
   <div class="modal" id="newModal" hidden>
     <div class="modal-box">
       <h2>🔔 New order!</h2>
-      <div class="big-token" id="newToken">KG-1</div>
+      <div class="big-token" id="newToken">DMI-1</div>
       <p id="newInfo"></p>
       <button class="btn primary block" id="newView">View order</button>
     </div>
@@ -225,8 +270,10 @@
   <div id="toasts"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="config.js?v=20261129b"></script>
-  <script src="common.js?v=20261129b"></script>
-  <script src="owner.js?v=20261129b"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="config.js?v=20261129c"></script>
+  <script src="common.js?v=20261129c"></script>
+  <script src="owner.js?v=20261129c"></script>
+  <script src="docs-owner.js?v=20261129c"></script>
 </body>
 </html>
