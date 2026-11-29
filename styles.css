@@ -246,3 +246,7 @@ code { background: #f1efe8; padding: 1px 5px; border-radius: 5px; font-size: 13p
 /* long file names must never push the page sideways */
 #fileList, .card, main, .layout > * { min-width: 0; }
 #fileList { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+/* soft binding toggle on each file row */
+.bind-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.bind-row .range-label { font-size: 12px; font-weight: 600; color: var(--muted); }
