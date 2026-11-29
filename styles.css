@@ -150,7 +150,7 @@ textarea { min-height: 70px; resize: vertical; }
 .file { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; min-width: 0; max-width: 100%; box-sizing: border-box; overflow: hidden; }
 .file-head { display: flex; align-items: center; gap: 10px; }
 .ficon { flex: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; font: 700 11px "Inter", sans-serif; color: #fff; }
-.ficon.pdf { background: #c8372d; } .ficon.docx, .ficon.doc { background: #2b5797; } .ficon.image { background: #3a7d44; } .ficon.lib { background: #7a4db3; }
+.ficon.pdf { background: #c8372d; } .ficon.docx, .ficon.doc { background: #2b5797; } .ficon.image { background: #3a7d44; }
 .fname { flex: 1; min-width: 0; }
 .fname > div { font-weight: 600; font-size: 14px; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
 .fname small { font-size: 12px; }
@@ -246,32 +246,6 @@ code { background: #f1efe8; padding: 1px 5px; border-radius: 5px; font-size: 13p
 /* long file names must never push the page sideways */
 #fileList, .card, main, .layout > * { min-width: 0; }
 #fileList { display: grid; grid-template-columns: minmax(0, 1fr); }
-
-/* ---------- college document picker (student) ---------- */
-.cat-browse { margin-top: 4px; }
-.cat-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
-.cat-chips:empty { display: none; }
-.cat-chip { flex: 0 0 auto; border: 1.5px solid var(--line); background: #fff; color: var(--ink);
-  border-radius: 999px; padding: 7px 14px; font: 600 13px "Inter", sans-serif; cursor: pointer; white-space: nowrap; }
-.cat-chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-.cat-docs { display: grid; gap: 8px; margin-top: 6px; }
-.cat-doc { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line);
-  border-radius: 12px; padding: 10px 12px; background: #fff; }
-.cat-doc-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.cat-doc-main b { font-size: 14px; overflow-wrap: anywhere; }
-.cat-doc-main small { font-size: 12px; }
-.cat-doc .btn { flex: 0 0 auto; }
-
-.picked-head { font: 600 13px "Inter", sans-serif; color: var(--muted); margin: 14px 0 2px; }
-.file.picked .file-top { display: flex; align-items: flex-start; gap: 10px; }
-.file.picked .fname-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.file.picked .fname { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
-.file.picked .fname-wrap small { font-size: 12px; }
-.xbtn { border: 0; background: #f1efe8; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 14px; flex: 0 0 auto; }
-.copies { display: inline-flex; align-items: center; gap: 6px; font: 600 12px "Inter", sans-serif; color: var(--muted); }
-.copies .stp { border: 1.5px solid var(--line); background: #fff; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer; line-height: 1; }
-.copies .cp-n { min-width: 18px; text-align: center; font-size: 14px; color: var(--ink); }
-.line-price { margin-left: auto; font: 700 15px "Space Grotesk", sans-serif; align-self: center; }
 
 /* soft binding toggle on each file row */
 .bind-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
