@@ -274,7 +274,7 @@ async function fileUrl(o, i) {
     const [view, dl] = await Promise.all([signedUrl("prints", f.path), signedUrl("prints", f.path, name)]);
     const info = `${f.name} · file ${i + 1} of ${o.files.length} · ${f.range ? `PAGES ${f.range} · ` : ""}${f.pages}p × ${f.copies} · ${f.color ? "COLOUR" : "B/W"} · ${f.double ? "both sides" : "single side"}`;
     const hash = new URLSearchParams({ u: view, d: dl, t: o.token, n: f.name, i: info }).toString();
-    return new URL("img.html?v=20261129e", location.href).href + "#" + hash;
+    return new URL("img.html?v=20261129g", location.href).href + "#" + hash;
   }
   return signedUrl("prints", f.path);
 }
