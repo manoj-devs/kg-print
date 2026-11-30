@@ -13,6 +13,8 @@ let orders = [];
 let tab = "payment_review";
 let query = "";
 let knownIds = new Set();
+let moneyShown = false;   // Today's collection stays hidden until tapped
+let todaysMoney = 0;
 let firstLoadDone = false;
 let alertsOn = false;
 let wakeLock = null;
@@ -83,6 +85,8 @@ function wireEvents() {
   $("#summaryBtn").onclick = () => openSummary("today");
   $("#sumClose").onclick = () => ($("#summaryModal").hidden = true);
   $("#sumExport").onclick = exportCsv;
+  $("#sumPdf").onclick = exportPdf;
+  $("#moneyStat").onclick = () => { moneyShown = !moneyShown; $("#stMoney").textContent = moneyShown ? rupeesExact(todaysMoney) : "••••"; };
   $$("#summaryModal [data-range]").forEach((b) => (b.onclick = () => openSummary(b.dataset.range)));
   $("#sumFrom").onchange = $("#sumTo").onchange = () => loadSummary();
   $("#settingsCancel").onclick = () => ($("#settingsModal").hidden = true);
@@ -274,7 +278,7 @@ async function fileUrl(o, i) {
     const [view, dl] = await Promise.all([signedUrl("prints", f.path), signedUrl("prints", f.path, name)]);
     const info = `${f.name} · file ${i + 1} of ${o.files.length} · ${f.range ? `PAGES ${f.range} · ` : ""}${f.pages}p × ${f.copies} · ${f.color ? "COLOUR" : "B/W"} · ${f.double ? "both sides" : "single side"}`;
     const hash = new URLSearchParams({ u: view, d: dl, t: o.token, n: f.name, i: info }).toString();
-    return new URL("img.html?v=20261129g", location.href).href + "#" + hash;
+    return new URL("img.html?v=20261130a", location.href).href + "#" + hash;
   }
   return signedUrl("prints", f.path);
 }
@@ -410,6 +414,58 @@ function exportCsv() {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast("Excel file downloaded", "ok");
+}
+
+// Printable PDF report of the summary period (owner picks "Save as PDF" in the
+// print dialog, or prints it on paper).
+function exportPdf() {
+  if (!sumRows.length) return toast("No orders in this period", "warn");
+  const from = $("#sumFrom").value, to = $("#sumTo").value;
+  const label = from === to ? from : `${from} to ${to}`;
+  const accepted = sumRows.filter((o) => ["queued", "ready", "collected"].includes(o.status));
+  const money = accepted.reduce((t, o) => t + paidAmount(o), 0);
+  let bw = 0, colour = 0, sheets = 0;
+  for (const o of accepted) for (const f of o.files) {
+    const pr = f.pages * f.copies;
+    if (f.color) colour += pr; else bw += pr;
+    sheets += (f.double ? Math.ceil(f.pages / 2) : f.pages) * f.copies;
+  }
+  const rows = sumRows.map((o) => `<tr>
+    <td>${esc(o.token)}</td><td>${esc(o.token_day)}</td><td>${esc(o.student_name || "")}</td>
+    <td>${esc(o.reg_no || o.flat || "")}</td><td>${esc(STATUS[o.status] || o.status)}</td>
+    <td class="r">${rupeesExact(paidAmount(o))}</td><td>${esc(o.utr || "")}</td></tr>`).join("");
+  const shop = (settings && settings.shop_name) || "Print Shop";
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(shop)} report ${esc(label)}</title>
+  <style>
+    body{font:13px system-ui,-apple-system,sans-serif;color:#17171a;padding:22px}
+    h1{font-size:20px;margin:0} .sub{color:#666;margin:2px 0 16px}
+    .cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+    .card{border:1px solid #ddd;border-radius:8px;padding:8px 14px;min-width:110px}
+    .card small{display:block;color:#666;font-size:11px} .card b{font-size:18px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{border:1px solid #ddd;padding:5px 7px;text-align:left} th{background:#f3f1ea}
+    td.r{text-align:right} tfoot td{font-weight:700;background:#faf8f2}
+    @media print{.noprint{display:none} body{padding:0}}
+  </style></head><body>
+  <h1>${esc(shop)} — Collection report</h1>
+  <div class="sub">${esc(label)} · generated ${new Date().toLocaleString("en-IN")}</div>
+  <div class="cards">
+    <div class="card"><small>Money collected</small><b>${rupeesExact(money)}</b></div>
+    <div class="card"><small>Orders accepted</small><b>${accepted.length}</b></div>
+    <div class="card"><small>B/W pages</small><b>${bw}</b></div>
+    <div class="card"><small>Colour pages</small><b>${colour}</b></div>
+    <div class="card"><small>Sheets used</small><b>${sheets}</b></div>
+  </div>
+  <table><thead><tr><th>Token</th><th>Date</th><th>Student</th><th>Reg / Flat</th><th>Status</th><th>Amount</th><th>UTR</th></tr></thead>
+  <tbody>${rows}</tbody>
+  <tfoot><tr><td colspan="5">Total collected (${accepted.length} accepted)</td><td class="r">${rupeesExact(money)}</td><td></td></tr></tfoot>
+  </table>
+  <button class="noprint" onclick="window.print()" style="margin-top:16px;padding:9px 18px;font-size:14px;border:0;border-radius:8px;background:#4f7cff;color:#fff;cursor:pointer">🖨 Save as PDF / Print</button>
+  <script>setTimeout(function(){window.print();},400);<\/script>
+  </body></html>`;
+  const w = window.open("", "_blank");
+  if (!w) return toast("Allow pop-ups for this site to open the PDF report.", "warn", 6000);
+  w.document.write(html); w.document.close();
 }
 
 // ---------------- adjust pages (e.g. wrong Word page count) ----------------
@@ -578,7 +634,8 @@ function render() {
   $("#stReady").textContent = ready;
   const todays = orders.filter((o) => o.token_day === today);
   $("#stToday").textContent = todays.length;
-  $("#stMoney").textContent = rupeesExact(todays.filter((o) => ["queued", "ready", "collected"].includes(o.status)).reduce((s, o) => s + Number(o.adjusted_total ?? o.total), 0));
+  todaysMoney = todays.filter((o) => ["queued", "ready", "collected"].includes(o.status)).reduce((s, o) => s + Number(o.adjusted_total ?? o.total), 0);
+  $("#stMoney").textContent = moneyShown ? rupeesExact(todaysMoney) : "••••";
   $$(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 
   let list = tab === "done"

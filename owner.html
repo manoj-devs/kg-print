@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261129g">
-  <link rel="stylesheet" href="owner.css?v=20261129g">
+  <link rel="stylesheet" href="styles.css?v=20261130a">
+  <link rel="stylesheet" href="owner.css?v=20261130a">
 </head>
 <body>
   <header class="topbar">
@@ -59,7 +59,7 @@
         <div class="stat warn"><small>To verify</small><b id="stReview">0</b></div>
         <div class="stat"><small>To print</small><b id="stQueue">0</b></div>
         <div class="stat ok"><small>Ready</small><b id="stReady">0</b></div>
-        <div class="stat"><small>Today's collection</small><b id="stMoney">₹0</b></div>
+        <div class="stat tap" id="moneyStat" title="Tap to show / hide"><small>Today's collection 👁</small><b id="stMoney">••••</b></div>
       </div>
 
       <nav class="tabs">
@@ -106,6 +106,7 @@
       <div id="sumBody"><div class="empty">Loading…</div></div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
         <button type="button" class="btn" id="sumClose">Close</button>
+        <button type="button" class="btn" id="sumPdf">🖨 Save as PDF</button>
         <button type="button" class="btn primary" id="sumExport">⬇ Download Excel (CSV)</button>
       </div>
     </div>
@@ -226,8 +227,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <script src="config.js?v=20261129g"></script>
-  <script src="common.js?v=20261129g"></script>
-  <script src="owner.js?v=20261129g"></script>
+  <script src="config.js?v=20261130a"></script>
+  <script src="common.js?v=20261130a"></script>
+  <script src="owner.js?v=20261130a"></script>
 </body>
 </html>
