@@ -33,6 +33,7 @@ async function init() {
   $("#logoutBtn2").onclick = KG.signOut;
 
   const { data } = await sb.auth.getSession();
+  document.getElementById("splash")?.classList.add("hide");
   user = data.session?.user || null;
   if (!user) { $("#signedOut").hidden = false; return; }
 

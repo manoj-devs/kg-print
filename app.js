@@ -222,6 +222,7 @@ function showOpenState() {
 
 // ---------------- auth / layout ----------------
 function render() {
+  document.getElementById("splash")?.classList.add("hide");
   $("#signedOut").hidden = !!user;
   $("#signedIn").hidden = !user;
   $("#botnav").hidden = !user;
