@@ -83,14 +83,22 @@ function wireEvents() {
 
   $("#settingsBtn").onclick = openSettings;
   $("#summaryBtn").onclick = () => openSummary("today");
-  $("#sumClose").onclick = () => ($("#summaryModal").hidden = true);
+  $("#sumClose").onclick = () => { $("#summaryModal").hidden = true; setBnav("orders"); };
   $("#sumExport").onclick = exportCsv;
   $("#sumPdf").onclick = exportPdf;
   $("#moneyStat").onclick = () => { moneyShown = !moneyShown; $("#stMoney").textContent = moneyShown ? rupeesExact(todaysMoney) : "••••"; };
   $$("#summaryModal [data-range]").forEach((b) => (b.onclick = () => openSummary(b.dataset.range)));
   $("#sumFrom").onchange = $("#sumTo").onchange = () => loadSummary();
-  $("#settingsCancel").onclick = () => ($("#settingsModal").hidden = true);
+  $("#settingsCancel").onclick = () => { $("#settingsModal").hidden = true; setBnav("orders"); };
   $("#settingsForm").onsubmit = saveSettings;
+
+  // bottom navigation (phones)
+  $$(".botnav button").forEach((b) => (b.onclick = () => {
+    const t = b.dataset.bnav;
+    if (t === "summary") { setBnav("summary"); openSummary("today"); }
+    else if (t === "settings") { setBnav("settings"); openSettings(); }
+    else { $("#summaryModal").hidden = true; $("#settingsModal").hidden = true; setBnav("orders"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  }));
 
   $("#newView").onclick = () => {
     $("#newModal").hidden = true;
@@ -556,7 +564,13 @@ async function saveSettings(e) {
   settings = data;
   renderOpen();
   $("#settingsModal").hidden = true;
+  setBnav("orders");
   toast("Settings saved", "ok");
+}
+
+// highlight the active item in the bottom navigation (phones)
+function setBnav(name) {
+  $$(".botnav button").forEach((b) => b.classList.toggle("active", b.dataset.bnav === name));
 }
 
 // ---------------- orders ----------------

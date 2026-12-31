@@ -224,6 +224,7 @@ function showOpenState() {
 function render() {
   $("#signedOut").hidden = !!user;
   $("#signedIn").hidden = !user;
+  $("#botnav").hidden = !user;
   const box = $("#userBox");
   if (!user) { box.innerHTML = ""; return; }
   const meta = user.user_metadata || {};
@@ -258,6 +259,14 @@ function wireStaticEvents() {
   $("#googleBtn").onclick = KG.signInWithGoogle;
 
   $$(".tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+
+  // bottom navigation (phones)
+  $$(".botnav button").forEach((b) => (b.onclick = () => {
+    const t = b.dataset.bnav;
+    if (t === "help") { $("#helpModal").hidden = false; return; }
+    showTab(t);
+  }));
+  const hc = $("#helpClose"); if (hc) hc.onclick = () => { $("#helpModal").hidden = true; };
 
   const dz = $("#dropzone");
   $("#fileInput").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
@@ -338,6 +347,7 @@ function wireStaticEvents() {
 
 function showTab(name) {
   $$(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $$(".botnav button").forEach((b) => b.classList.toggle("active", b.dataset.bnav === name));
   $("#tab-new").hidden = name !== "new";
   $("#tab-orders").hidden = name !== "orders";
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1292,6 +1302,7 @@ function renderOrders() {
   const box = $("#ordersList");
   const active = myOrders.filter((o) => ["payment_review", "queued", "ready"].includes(o.status)).length;
   $("#activeCount").textContent = active || "";
+  $("#bnavCount").textContent = active || "";
   if (!myOrders.length) { box.innerHTML = `<div class="empty">No orders yet. Your orders will show here.</div>`; return; }
   box.innerHTML = myOrders.map((o) => {
     const files = o.files.map((f) => `${esc(f.name)} <span class="muted">(${f.range ? `pages ${esc(f.range)} = ` : ""}${f.pages}p × ${f.copies}, ${f.color ? "colour" : "B/W"}${f.double ? ", 2-side" : ""})</span>`).join("<br>");

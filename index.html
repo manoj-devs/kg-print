@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130a">
+  <link rel="stylesheet" href="styles.css?v=20261231a">
 </head>
 <body>
   <header class="topbar">
@@ -179,14 +179,35 @@
     </div>
   </div>
 
+  <!-- help sheet -->
+  <div class="modal" id="helpModal" hidden>
+    <div class="modal-box">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span class="step-no">1</span><div><b>Upload</b><small>PDF or photos (Word files: convert to PDF first). Pick colour, sides and copies — colour is 1-side only.</small></div></li>
+        <li><span class="step-no">2</span><div><b>Pay by UPI</b><small>Any UPI app (GPay, PhonePe, Paytm, Navi, BHIM…). Pay the exact amount, then upload the payment screenshot.</small></div></li>
+        <li><span class="step-no">3</span><div><b>Get your token</b><small>Check <b>My Orders</b> — collect your prints at the shop when it says <b>Ready</b>.</small></div></li>
+      </ol>
+      <p class="muted" style="margin-top:4px">Pay the <b>exact</b> amount shown (including the paise) — it's how the shop verifies your payment.</p>
+      <button class="btn block primary" id="helpClose" style="margin-top:12px">Got it</button>
+    </div>
+  </div>
+
+  <!-- bottom navigation (phones) -->
+  <nav class="botnav" id="botnav" hidden>
+    <button type="button" data-bnav="new" class="active"><span class="bi">🖨️</span><span class="bl">Order</span></button>
+    <button type="button" data-bnav="orders"><span class="bi">📋</span><span class="bl">My Orders</span><span class="bdot" id="bnavCount" hidden></span></button>
+    <button type="button" data-bnav="help"><span class="bi">❓</span><span class="bl">Help</span></button>
+  </nav>
+
   <div id="toasts"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="config.js?v=20261130a" defer></script>
-  <script src="common.js?v=20261130a" defer></script>
-  <script src="app.js?v=20261130a" defer></script>
+  <script src="config.js?v=20261231a" defer></script>
+  <script src="common.js?v=20261231a" defer></script>
+  <script src="app.js?v=20261231a" defer></script>
 </body>
 </html>

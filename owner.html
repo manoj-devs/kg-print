@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130a">
-  <link rel="stylesheet" href="owner.css?v=20261130a">
+  <link rel="stylesheet" href="styles.css?v=20261231a">
+  <link rel="stylesheet" href="owner.css?v=20261231a">
 </head>
 <body>
   <header class="topbar">
@@ -223,12 +223,19 @@
     </form>
   </div>
 
+  <!-- bottom navigation (phones) -->
+  <nav class="botnav" id="botnav">
+    <button type="button" data-bnav="orders" class="active"><span class="bi">📋</span><span class="bl">Orders</span></button>
+    <button type="button" data-bnav="summary"><span class="bi">📊</span><span class="bl">Summary</span></button>
+    <button type="button" data-bnav="settings"><span class="bi">⚙️</span><span class="bl">Settings</span></button>
+  </nav>
+
   <div id="toasts"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <script src="config.js?v=20261130a"></script>
-  <script src="common.js?v=20261130a"></script>
-  <script src="owner.js?v=20261130a"></script>
+  <script src="config.js?v=20261231a"></script>
+  <script src="common.js?v=20261231a"></script>
+  <script src="owner.js?v=20261231a"></script>
 </body>
 </html>
